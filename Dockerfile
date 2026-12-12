@@ -9,9 +9,6 @@ ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 # Actualizar sistema
 RUN dnf update -y
 
-# Instalar Postfix
-RUN dnf install -y postfix
-
 # Instalar clientes LDAP
 RUN dnf install -y openldap-clients
 
