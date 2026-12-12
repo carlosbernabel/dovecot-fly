@@ -1,0 +1,116 @@
+FROM registry.access.redhat.com/ubi8/ubi:8.10
+
+LABEL maintainer="Red Hat, Inc."
+
+# Variables de entorno
+ENV container=oci
+ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Actualizar sistema
+RUN dnf update -y
+
+# Instalar Postfix
+RUN dnf install -y postfix
+
+# Instalar clientes LDAP
+RUN dnf install -y openldap-clients
+
+# Instalar Dovecot 2.3.16
+RUN dnf install -y dovecot
+
+# Instalar Dovecot Pigeonhole (Sieve)
+RUN dnf install -y dovecot-pigeonhole
+
+# Limpiar caché
+RUN dnf clean all
+
+# ==========================================
+# CONFIGURACIÓN DOVECOT
+# ==========================================
+
+COPY config/dovecot.conf /etc/dovecot/dovecot.conf
+
+COPY config/10-master.conf /etc/dovecot/conf.d/10-master.conf
+COPY config/10-auth.conf /etc/dovecot/conf.d/10-auth.conf
+COPY config/10-mail.conf /etc/dovecot/conf.d/10-mail.conf
+COPY config/10-logging.conf /etc/dovecot/conf.d/10-logging.conf
+COPY config/10-ssl.conf /etc/dovecot/conf.d/10-ssl.conf
+COPY config/20-lmtp.conf /etc/dovecot/conf.d/20-lmtp.conf
+COPY config/20-imap.conf /etc/dovecot/conf.d/20-imap.conf
+COPY config/90-sieve.conf /etc/dovecot/conf.d/90-sieve.conf
+COPY config/20-managesieve.conf /etc/dovecot/conf.d/20-managesieve.conf
+
+# Autenticacion ldap
+COPY config/auth-ldap.conf.ext /etc/dovecot/conf.d/auth-ldap.conf.ext
+COPY config/dovecot-ldap.conf.ext /etc/dovecot/dovecot-ldap.conf.ext
+
+# Autenticacion keycloak
+COPY config/auth-keycloak.conf.ext /etc/dovecot/conf.d/auth-keycloak.conf.ext
+COPY config/dovecot-keycloak.conf.ext /etc/dovecot/dovecot-keycloak.conf.ext
+
+# ==========================================
+# DIRECTORIOS DE CORREO
+# ==========================================
+
+RUN mkdir -p /var/mail/valhalla.com && \
+    mkdir -p /var/mail/olimpo.com && \
+    mkdir -p /var/mail/duat.com && \
+    chown -R mail:mail /var/mail && \
+    chmod -R 0770 /var/mail/
+
+# ==========================================
+# USUARIOS - VALHALLA.COM
+# ==========================================
+
+RUN useradd odin -N -d /var/mail/valhalla.com/odin -u 1001 -g mail
+RUN useradd thor -N -d /var/mail/valhalla.com/thor -u 1002 -g mail
+RUN useradd loki -N -d /var/mail/valhalla.com/loki -u 1003 -g mail
+
+# ==========================================
+# USUARIOS - OLIMPO.COM
+# ==========================================
+
+RUN useradd zeus -N -d /var/mail/olimpo.com/zeus -u 2001 -g mail
+RUN useradd poseidon -N -d /var/mail/olimpo.com/poseidon -u 2002 -g mail
+RUN useradd ades -N -d /var/mail/olimpo.com/ades -u 2003 -g mail
+
+# ==========================================
+# USUARIOS - DUAT.COM
+# ==========================================
+
+RUN useradd ra -N -d /var/mail/duat.com/ra -u 3001 -g mail
+RUN useradd isis -N -d /var/mail/duat.com/isis -u 3002 -g mail
+RUN useradd osiris -N -d /var/mail/duat.com/osiris -u 3003 -g mail
+
+# ==========================================
+# PERMISOS DE DIRECTORIOS
+# ==========================================
+
+RUN chmod -R 0770 /var/mail/valhalla.com/
+RUN chgrp -R mail /var/mail/valhalla.com/
+
+RUN chmod -R 0770 /var/mail/olimpo.com/
+RUN chgrp -R mail /var/mail/olimpo.com/
+
+RUN chmod -R 0770 /var/mail/duat.com/
+RUN chgrp -R mail /var/mail/duat.com/
+
+# ==========================================
+# ENTRYPOINT
+# ==========================================
+
+COPY ./scripts/entrypoint.sh /entrypoint.sh
+
+RUN chmod +x /entrypoint.sh
+
+# ==========================================
+# PUERTOS
+# ==========================================
+
+EXPOSE 110 143 4190
+
+# ==========================================
+# ARRANQUE
+# ==========================================
+
+CMD ["/entrypoint.sh"]
