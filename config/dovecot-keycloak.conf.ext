@@ -1,0 +1,11 @@
+hosts = ldap:389
+dn = cn=admin,o=mdm
+dnpass = qwerty
+auth_bind_userdn = mail=%u,ou=users,o=%d,o=mdm
+auth_bind = yes
+ldap_version = 3
+base = ou=users,o=%d,o=mdm
+user_filter = (&(objectClass=posixAccount)(mail=%u))
+pass_filter = (&(objectClass=posixAccount)(mail=%u))
+pass_attrs = userPassword=password
+user_attrs = homeDirectory=home,uidNumber=uid,gidNumber=gid
