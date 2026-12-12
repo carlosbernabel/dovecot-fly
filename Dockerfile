@@ -6,6 +6,10 @@ LABEL maintainer="Red Hat, Inc."
 ENV container=oci
 ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
+RUN subscription-manager register \
+    --org="${RHSM_ORG}" \
+    --activationkey="${RHSM_ACTIVATION_KEY}"
+
 # Actualizar sistema
 RUN dnf update -y
 
