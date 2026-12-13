@@ -6,6 +6,8 @@ LABEL maintainer="Red Hat, Inc."
 ENV container=oci
 ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
+RUn dnf update -y
+
 # Instalar herramientas necesarias
 RUN dnf install -y \
     subscription-manager \
@@ -13,21 +15,6 @@ RUN dnf install -y \
     openssl \
     cyrus-sasl \
     && dnf clean all
-
-# Registrar Red Hat y habilitar repositorios
-RUN --mount=type=secret,id=RHSM_ORG,env=RHSM_ORG \
-    --mount=type=secret,id=RHSM_ACTIVATION_KEY,env=RHSM_ACTIVATION_KEY \
-    set -eux; \
-    test -n "$RHSM_ORG"; \
-    test -n "$RHSM_ACTIVATION_KEY"; \
-    subscription-manager register \
-      --org="$RHSM_ORG" \
-      --activationkey="$RHSM_ACTIVATION_KEY"; \
-    subscription-manager repos \
-      --enable=rhel-8-for-x86_64-baseos-rpms \
-      --enable=rhel-8-for-x86_64-appstream-rpms; \
-    dnf clean all; \
-    dnf makecache;
 
 RUN cat > /etc/yum.repos.d/rocky-appstream.repo <<'EOF'
 [rocky-appstream]
