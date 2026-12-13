@@ -12,7 +12,6 @@ RUN dnf install -y \
     openldap-clients \
     openssl \
     cyrus-sasl \
-    cyrus-sasl-ldap \
     && dnf clean all
 
 # Registrar Red Hat y habilitar repositorios
