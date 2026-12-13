@@ -40,7 +40,7 @@ EOF
 RUN dnf clean all; \
     dnf makecache
 
-RUN dnf --disableplugin=subscription-manager 
+RUN dnf --disableplugin=subscription-manager \ 
     install -y dovecot dovecot-pigeonhole; \
     subscription-manager unregister; \
     subscription-manager clean; \
