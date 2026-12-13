@@ -6,10 +6,16 @@ LABEL maintainer="Red Hat, Inc."
 ENV container=oci
 ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-RUN subscription-manager register --org="${RHSM_ORG}" --activationkey="${RHSM_ACTIVATION_KEY}"
+#RUN subscription-manager register --org="${RHSM_ORG}" --activationkey="${RHSM_ACTIVATION_KEY}"
+
+# Actualizar repositorios
+RUN dnf clean all && dnf makecache
 
 # Actualizar sistema
 RUN dnf update -y
+
+# Comprobar disponibilidad de Dovecot
+RUN dnf repoquery dovecot
 
 # Instalar clientes LDAP
 RUN dnf install -y openldap-clients
