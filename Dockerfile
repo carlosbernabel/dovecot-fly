@@ -6,28 +6,34 @@ LABEL maintainer="Red Hat, Inc."
 ENV container=oci
 ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-#RUN subscription-manager register --org="${RHSM_ORG}" --activationkey="${RHSM_ACTIVATION_KEY}"
+# Instalar herramientas necesarias
+RUN dnf install -y \
+    subscription-manager \
+    openldap-clients \
+    openssl \
+    cyrus-sasl \
+    cyrus-sasl-ldap \
+    && dnf clean all
 
-# Actualizar repositorios
-RUN dnf clean all && dnf makecache
-
-# Actualizar sistema
-RUN dnf update -y
-
-# Comprobar disponibilidad de Dovecot
-RUN dnf repoquery dovecot
-
-# Instalar clientes LDAP
-RUN dnf install -y openldap-clients
-
-# Instalar Dovecot 2.3.16
-RUN dnf install -y dovecot
-
-# Instalar Dovecot Pigeonhole (Sieve)
-RUN dnf install -y dovecot-pigeonhole
-
-# Limpiar caché
-RUN dnf clean all
+# Registrar Red Hat y habilitar repositorios
+RUN --mount=type=secret,id=RHSM_ORG,env=RHSM_ORG \
+    --mount=type=secret,id=RHSM_ACTIVATION_KEY,env=RHSM_ACTIVATION_KEY \
+    set -eux; \
+    test -n "$RHSM_ORG"; \
+    test -n "$RHSM_ACTIVATION_KEY"; \
+    subscription-manager register \
+      --org="$RHSM_ORG" \
+      --activationkey="$RHSM_ACTIVATION_KEY"; \
+    subscription-manager repos \
+      --enable=rhel-8-for-x86_64-baseos-rpms \
+      --enable=rhel-8-for-x86_64-appstream-rpms; \
+    dnf clean all; \
+    dnf makecache; \
+    dnf install -y dovecot dovecot-pigeonhole; \
+    dovecot --version; \
+    subscription-manager unregister; \
+    subscription-manager clean; \
+    dnf clean all
 
 # ==========================================
 # CONFIGURACIÓN DOVECOT
