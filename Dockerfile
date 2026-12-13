@@ -27,9 +27,21 @@ RUN --mount=type=secret,id=RHSM_ORG,env=RHSM_ORG \
       --enable=rhel-8-for-x86_64-baseos-rpms \
       --enable=rhel-8-for-x86_64-appstream-rpms; \
     dnf clean all; \
-    dnf makecache; \
-    dnf install -y dovecot dovecot-pigeonhole; \
-    dovecot --version; \
+    dnf makecache;
+
+RUN cat > /etc/yum.repos.d/rocky-appstream.repo <<'EOF'
+[rocky-appstream]
+name=Rocky Linux 9 AppStream
+baseurl=https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/
+enabled=1
+gpgcheck=0
+EOF
+
+RUN dnf clean all; \
+    dnf makecache
+
+RUN dnf --disableplugin=subscription-manager 
+    install -y dovecot dovecot-pigeonhole; \
     subscription-manager unregister; \
     subscription-manager clean; \
     dnf clean all
