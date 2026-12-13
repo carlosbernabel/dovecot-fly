@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi8/ubi:8.10
+FROM registry.access.redhat.com/ubi9/ubi:9.6
 
 LABEL maintainer="Red Hat, Inc."
 
