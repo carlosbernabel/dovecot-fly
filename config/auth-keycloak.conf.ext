@@ -1,9 +1,4 @@
 passdb {
-  driver = ldap
-  args = /etc/dovecot/dovecot-ldap.conf.ext
-}
-
-userdb {
-  driver = ldap
-  args = /etc/dovecot/dovecot-ldap.conf.ext
+  driver = oauth2
+  args = /etc/dovecot/dovecot-keycloak.conf.ext
 }

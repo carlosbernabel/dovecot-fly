@@ -44,10 +44,12 @@ COPY config/10-auth.conf /etc/dovecot/conf.d/10-auth.conf
 COPY config/10-mail.conf /etc/dovecot/conf.d/10-mail.conf
 COPY config/10-logging.conf /etc/dovecot/conf.d/10-logging.conf
 COPY config/10-ssl.conf /etc/dovecot/conf.d/10-ssl.conf
+COPY config/15-mailboxes.conf /etc/dovecot/conf.d/15-mailboxes.conf
+COPY config/10-logging.conf /etc/dovecot/conf.d/10-logging.conf
 COPY config/20-lmtp.conf /etc/dovecot/conf.d/20-lmtp.conf
 COPY config/20-imap.conf /etc/dovecot/conf.d/20-imap.conf
-COPY config/90-sieve.conf /etc/dovecot/conf.d/90-sieve.conf
 COPY config/20-managesieve.conf /etc/dovecot/conf.d/20-managesieve.conf
+COPY config/90-sieve.conf /etc/dovecot/conf.d/90-sieve.conf
 
 # Autenticacion ldap
 COPY config/auth-ldap.conf.ext /etc/dovecot/conf.d/auth-ldap.conf.ext
