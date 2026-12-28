@@ -1,4 +1,4 @@
 passdb {
   driver = oauth2
-  args = /etc/dovecot/dovecot-keycloak.conf.ext
+  args = /etc/dovecot/imap/conf.d/dovecot-keycloak.conf.ext
 }
