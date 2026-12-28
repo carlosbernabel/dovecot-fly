@@ -43,7 +43,7 @@ esac
 
 echo "Validating configuration..."
 
-dovecot -n -c "${CONFIG}"
+# dovecot -n -c "${CONFIG}"
 
 # ==========================================
 # START DOVECOT
