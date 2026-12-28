@@ -1,33 +1,55 @@
 #!/bin/bash
+
 set -e
 
-# FunciÃ³n para detener servicios si algo falla
-cleanup() {
-    echo "Deteniendo servicios..."
-    kill $POSTFIX_PID $DOVECOT_PID 2>/dev/null || true
-}
+DOVECOT_ROLE="${DOVECOT_ROLE:-imap}"
 
-trap cleanup EXIT
+echo "===================================="
+echo " DOVECOT CONTAINER"
+echo " ROLE: ${DOVECOT_ROLE}"
+echo "===================================="
 
-# Inicializar Postfix en modo minimalista (smarthost simple)
-#echo "Iniciando Postfix..."
-#postfix start-fg &
-#POSTFIX_PID=$!
+case "${DOVECOT_ROLE}" in
 
-# Iniciar Dovecot en primer plano con debug
-echo "Iniciando Dovecot..."
-dovecot -F &
-DOVECOT_PID=$!
+    imap)
 
-# Loop para controlar que ambos servicios estÃ©n activos
-while true; do
-#    if ! kill -0 $POSTFIX_PID 2>/dev/null; then
-#        echo "Postfix ha fallado, saliendo..."
-#        exit 1
-#    fi
-    if ! kill -0 $DOVECOT_PID 2>/dev/null; then
-        echo "Dovecot ha fallado, saliendo..."
+        echo "Starting IMAP Backend"
+
+        CONFIG="/etc/dovecot/imap/dovecot.conf"
+
+        ;;
+
+    director)
+
+        echo "Starting Dovecot Director"
+
+        CONFIG="/etc/dovecot/director/dovecot.conf"
+
+        ;;
+
+    *)
+
+        echo "ERROR: Unknown Dovecot role: ${DOVECOT_ROLE}"
+
         exit 1
-    fi
-    sleep 1
-done
+
+        ;;
+
+esac
+
+# ==========================================
+# VALIDAR CONFIGURACION
+# ==========================================
+
+echo "Validating configuration..."
+
+dovecot -n -c "${CONFIG}"
+
+# ==========================================
+# START DOVECOT
+# ==========================================
+
+echo "Starting Dovecot..."
+
+exec dovecot -F -c "${CONFIG}"
+
